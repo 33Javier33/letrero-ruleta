@@ -3,6 +3,10 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def webVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json')).version as int
+def keystorePath = System.getenv("ANDROID_KEYSTORE_FILE")
+def hasReleaseKey = keystorePath != null && file(keystorePath).exists()
+
 android {
     namespace 'com.casino.ruleta'
     compileSdk 34
@@ -11,8 +15,19 @@ android {
         applicationId "com.casino.ruleta"
         minSdk 24
         targetSdk 34
-        versionCode 176
-        versionName "1.176.0"
+        versionCode webVersion
+        versionName "1.${webVersion}.0"
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "letrero"
+                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -22,7 +37,9 @@ android {
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            debuggable false
+            // Llave fija desde GitHub Secrets si existe; si no, llave temporal del build
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 

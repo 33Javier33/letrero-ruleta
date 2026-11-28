@@ -10,22 +10,40 @@ concurrency:
   group: build-apps
   cancel-in-progress: true
 
+# Permisos mínimos por defecto; solo el job "release" puede escribir
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  # ── Verifica que las huellas SHA-256 de version.json estén al día ───────────
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check version.json hashes
+        run: python3 tools/bump_version.py --check
+
   # ── Windows .exe via Electron ───────────────────────────────────────────────
   build-windows:
+    needs: verify
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Install Electron dependencies
-        run: npm install
+      - name: Install Electron dependencies (lockfile)
+        run: npm ci
+        working-directory: electron-app
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
         working-directory: electron-app
 
       - name: Copy web files into Electron bundle
@@ -46,8 +64,6 @@ jobs:
       - name: Build Windows installer
         run: npm run build
         working-directory: electron-app
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
@@ -58,11 +74,14 @@ jobs:
             electron-app/dist/LetreroRuleta-Portable.exe
           retention-days: 30
 
-  # ── Android APK ─────────────────────────────────────────────────────────────
+  # ── Android APK (release, no depurable) ─────────────────────────────────────
   build-android:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -85,26 +104,45 @@ jobs:
                    chile-flag.jpg chile-flag-wood.jpg wc26-logo.jpg \
                    wc26-ball.jpg chile18-bg.jpg roulette-3d.jpg \
                    roulette-pie.jpg roulette-table.jpg; do
-            [ -f "$f" ] && cp "$f" "$WEB/"
+            if [ -f "$f" ]; then cp "$f" "$WEB/"; fi
           done
           cp -r operador/. "$WEB/operador/"
 
-      - name: Build debug APK
+      # Llave de firma fija (opcional): secrets ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD
+      - name: Load signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Firmando con la llave fija del proyecto"
+          else
+            echo "::warning::Sin llave fija (ANDROID_KEYSTORE_B64): el APK se firma con una llave temporal"
+          fi
+
+      - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
         working-directory: android-app
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Rename APK
         run: |
-          mv android-app/app/build/outputs/apk/debug/app-debug.apk \
-             android-app/app/build/outputs/apk/debug/letrero-ruleta.apk
+          mv android-app/app/build/outputs/apk/release/app-release.apk \
+             android-app/app/build/outputs/apk/release/letrero-ruleta.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android-app/app/build/outputs/apk/debug/letrero-ruleta.apk
+          path: android-app/app/build/outputs/apk/release/letrero-ruleta.apk
           retention-days: 30
 
   # ── Publica el Release (links fijos en releases/latest/download/...) ────────
@@ -112,8 +150,12 @@ jobs:
     needs: [build-windows, build-android]
     if: always() && (needs.build-windows.result == 'success' || needs.build-android.result == 'success')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Read version
         id: ver
@@ -123,14 +165,21 @@ jobs:
         with:
           path: release
 
+      - name: Checksums
+        run: |
+          cd release
+          find . -type f \( -name '*.exe' -o -name '*.apk' \) -exec sha256sum {} \; \
+            | sed 's#\./[^/]*/##' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Publish Release
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: v1.${{ steps.ver.outputs.v }}.0
           commit: ${{ github.sha }}
           name: Letrero Ruleta v${{ steps.ver.outputs.v }}
-          body: "Descargas: Windows (Setup / Portable) y Android (APK). Funcionan sin internet y se actualizan solas."
-          artifacts: "release/**/*.exe,release/**/*.apk"
+          body: "Descargas: Windows (Setup / Portable) y Android (APK). Funcionan sin internet y se actualizan solas. Verifica la integridad con SHA256SUMS.txt."
+          artifacts: "release/**/*.exe,release/**/*.apk,release/SHA256SUMS.txt"
           allowUpdates: true
           replacesArtifacts: true
           makeLatest: true

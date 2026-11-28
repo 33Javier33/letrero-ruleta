@@ -1,10 +1,12 @@
 package com.casino.ruleta
 
 import android.app.Activity
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
@@ -21,8 +23,12 @@ class DisplayActivity : Activity() {
         val wv = WebView(this)
         setContentView(wv)
         MainActivity.setupWebView(wv)
-        wv.webViewClient = WebViewClient()
-        wv.loadUrl(intent.getStringExtra("url") ?: "${MainActivity.BASE}/")
+        wv.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                !MainActivity.isLocal(request.url)
+        }
+        val requested = intent.getStringExtra("url")?.let { Uri.parse(it) }
+        wv.loadUrl(if (requested != null && MainActivity.isLocal(requested)) requested.toString() else "${MainActivity.BASE}/")
         hideSystemBars()
     }
 

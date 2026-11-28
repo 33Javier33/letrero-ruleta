@@ -1,4 +1,4 @@
-const CACHE = 'pantalla-ruleta-v176';
+const CACHE = 'pantalla-ruleta-v185';
 const FILES = [
     '/manifest.json',
     '/dreams-logo.png',

@@ -12,10 +12,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import org.json.JSONObject
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 class MainActivity : Activity() {
 
@@ -24,12 +20,11 @@ class MainActivity : Activity() {
     companion object {
         const val PORT = 8765
         const val BASE = "http://127.0.0.1:$PORT"
-        private const val VERSION_URL =
-            "https://raw.githubusercontent.com/33Javier33/letrero-ruleta/main/version.json"
-        private const val BASE_RAW_URL =
-            "https://raw.githubusercontent.com/33Javier33/letrero-ruleta/main/"
 
         private var server: LocalServer? = null
+
+        fun isLocal(uri: Uri): Boolean =
+            uri.scheme == "http" && (uri.host == "127.0.0.1" || uri.host == "localhost") && uri.port == PORT
 
         // Un solo servidor para todo el proceso (operador + pantalla de la mesa)
         fun ensureServer(ctx: Context) {
@@ -48,6 +43,9 @@ class MainActivity : Activity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 mediaPlaybackRequiresUserGesture = false
+                allowFileAccess = false
+                allowContentAccess = false
+                setGeolocationEnabled(false)
             }
             wv.webChromeClient = WebChromeClient()
         }
@@ -66,7 +64,7 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                val local = uri.host == "127.0.0.1" || uri.host == "localhost"
+                val local = isLocal(uri)
                 if (local && !(uri.path ?: "/").startsWith("/operador")) {
                     // "Abrir Pantalla de la Mesa" → pantalla completa aparte
                     startActivity(Intent(this@MainActivity, DisplayActivity::class.java)
@@ -74,8 +72,10 @@ class MainActivity : Activity() {
                     return true
                 }
                 if (!local) {
-                    // Links externos (descargas, etc.) → navegador del sistema
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    // Solo links https (descargas) → navegador del sistema; el resto se bloquea
+                    if (uri.scheme == "https") {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (e: Exception) {}
+                    }
                     return true
                 }
                 return false
@@ -84,57 +84,7 @@ class MainActivity : Activity() {
 
         webView.loadUrl("$BASE/operador/")
 
-        Thread { checkForUpdates() }.start()
-    }
-
-    private fun checkForUpdates() {
-        try {
-            val conn = URL(VERSION_URL).openConnection() as HttpURLConnection
-            conn.connectTimeout = 8000
-            conn.readTimeout = 8000
-            conn.setRequestProperty("Cache-Control", "no-cache")
-            val response = conn.inputStream.bufferedReader().readText()
-            conn.disconnect()
-
-            val json = JSONObject(response)
-            val remoteVersion = json.getString("version").toIntOrNull() ?: return
-
-            val webDir = File(filesDir, "web")
-            val versionFile = File(webDir, "version.txt")
-            val localVersion = if (versionFile.exists())
-                versionFile.readText().trim().toIntOrNull() ?: 0 else 0
-
-            if (remoteVersion > localVersion) {
-                val files = json.getJSONArray("files")
-                webDir.mkdirs()
-                var allOk = true
-
-                for (i in 0 until files.length()) {
-                    val file = files.getString(i)
-                    val dest = File(webDir, file)
-                    dest.parentFile?.mkdirs()
-                    val tmp = File(dest.parent, "${dest.name}.tmp")
-
-                    try {
-                        val fc = URL(BASE_RAW_URL + file).openConnection() as HttpURLConnection
-                        fc.connectTimeout = 20000
-                        fc.readTimeout = 20000
-                        fc.inputStream.use { input ->
-                            tmp.outputStream().use { out -> input.copyTo(out) }
-                        }
-                        fc.disconnect()
-                        tmp.renameTo(dest)
-                    } catch (e: Exception) {
-                        tmp.delete()
-                        allOk = false
-                    }
-                }
-
-                if (allOk) versionFile.writeText(remoteVersion.toString())
-            }
-        } catch (e: Exception) {
-            // Sin internet — continuar con la versión actual
-        }
+        Thread { Updater.checkForUpdates(applicationContext) }.start()
     }
 
     @Deprecated("Deprecated in Java")

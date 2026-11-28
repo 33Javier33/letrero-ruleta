@@ -5,44 +5,53 @@ import fi.iki.elonen.NanoHTTPD
 import java.io.File
 import java.io.FileInputStream
 
-class LocalServer(port: Int, private val context: Context) : NanoHTTPD(port) {
+// Solo escucha en 127.0.0.1: no es accesible desde la red WiFi/LAN
+class LocalServer(private val port: Int, private val context: Context) : NanoHTTPD("127.0.0.1", port) {
 
     private val updatedDir = File(context.filesDir, "web")
+    private val allowedHosts = setOf("127.0.0.1:$port", "localhost:$port")
+    private val useUpdates = Updater.userVersion(context) > Updater.bundledVersion(context)
 
-    override fun serve(session: IHTTPSession): Response {
-        var path = session.uri.trimStart('/')
-        if (path.isEmpty() || path.endsWith("/")) path += "index.html"
-        if (path.split('/').contains("..")) {
-            return newFixedLengthResponse(Response.Status.FORBIDDEN, "text/plain", "Forbidden")
-        }
-
-        // Priority 1: updated files downloaded from GitHub
-        val updatedFile = File(updatedDir, path)
-        if (updatedFile.exists() && updatedFile.isFile) {
-            return try {
-                newFixedLengthResponse(
-                    Response.Status.OK,
-                    mimeFor(path),
-                    FileInputStream(updatedFile),
-                    updatedFile.length()
-                )
-            } catch (e: Exception) {
-                serveFromAssets(path)
-            }
-        }
-
-        return serveFromAssets(path)
+    companion object {
+        private const val CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; " +
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; " +
+            "connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; " +
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     }
 
-    private fun serveFromAssets(path: String): Response {
-        return try {
-            val stream = context.assets.open("web/$path")
-            val bytes = stream.readBytes()
-            stream.close()
-            newFixedLengthResponse(Response.Status.OK, mimeFor(path), bytes.inputStream(), bytes.size.toLong())
-        } catch (e: Exception) {
-            newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "Not found: $path")
+    override fun serve(session: IHTTPSession): Response {
+        if (session.headers["host"] !in allowedHosts) return plain(Response.Status.FORBIDDEN, "Forbidden")
+        if (session.method != Method.GET && session.method != Method.HEAD) {
+            return plain(Response.Status.METHOD_NOT_ALLOWED, "Method Not Allowed")
         }
+
+        var path = session.uri.trimStart('/')
+        if (path.isEmpty() || path.endsWith("/")) path += "index.html"
+        if (!Updater.isSafeName(path)) return plain(Response.Status.NOT_FOUND, "Not found")
+
+        if (useUpdates) {
+            val f = File(updatedDir, path)
+            if (f.isFile && f.canonicalPath.startsWith(updatedDir.canonicalPath + File.separator)) {
+                return secure(newFixedLengthResponse(Response.Status.OK, mimeFor(path), FileInputStream(f), f.length()))
+            }
+        }
+        return try {
+            val bytes = context.assets.open("web/$path").use { it.readBytes() }
+            secure(newFixedLengthResponse(Response.Status.OK, mimeFor(path), bytes.inputStream(), bytes.size.toLong()))
+        } catch (e: Exception) {
+            plain(Response.Status.NOT_FOUND, "Not found")
+        }
+    }
+
+    private fun plain(status: Response.Status, msg: String) =
+        secure(newFixedLengthResponse(status, "text/plain", msg))
+
+    private fun secure(r: Response): Response {
+        r.addHeader("Content-Security-Policy", CSP)
+        r.addHeader("X-Content-Type-Options", "nosniff")
+        r.addHeader("X-Frame-Options", "DENY")
+        r.addHeader("Referrer-Policy", "no-referrer")
+        return r
     }
 
     private fun mimeFor(path: String): String = when {

@@ -1380,8 +1380,14 @@
 
     function loadData() {
         var rawData = localStorage.getItem(LS_KEY);
-        if (rawData) {
-            appData = JSON.parse(rawData);
+        var parsed = null;
+        try { parsed = rawData ? JSON.parse(rawData) : null; } catch (e) {}
+        if (parsed && typeof parsed === 'object') {
+            appData = parsed;
+            // Solo números válidos de ruleta (0-36, 00)
+            appData.history = (Array.isArray(appData.history) ? appData.history : [])
+                .map(String).filter(function(n) { return numberColors.hasOwnProperty(n); });
+            if (!appData.limits || typeof appData.limits !== 'object') appData.limits = {};
         } else {
             appData = {
                 history: [],
