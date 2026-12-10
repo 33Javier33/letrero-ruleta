@@ -21,7 +21,7 @@
     if(e.key==='rlt_lim_fx'){if(window.wLF)window.wLF(e.newValue||'none');}
     if(e.key==='rlt_hub_bg'){if(window.wHB)window.wHB(e.newValue||'cielo');}
 });}());</script>
-    <script>/* Versión ligera: programa Windows (12399) y app Android (8765) */if(location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'))document.documentElement.classList.add('lite');</script>
+    <script>/* Versión ligera: siempre en el programa (12399) y la app Android (8765); en la web por defecto, salvo rlt_lite='0' */(function(){var d=document.documentElement,app=location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'),off=false;try{off=localStorage.getItem('rlt_lite')==='0';}catch(e){}if(app)d.classList.add('lite-forced');if(app||!off)d.classList.add('lite');window.addEventListener('storage',function(e){if(e.key==='rlt_lite'&&!app)location.reload();});})();</script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
         /* --s = container width (fits 9:16 into any screen) | --u = 1 design-px */

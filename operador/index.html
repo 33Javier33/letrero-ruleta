@@ -753,9 +753,10 @@
         html.lite *, html.lite *::before, html.lite *::after { animation:none !important; transition:none !important; }
         html.lite .lite-hide { display:none !important; }
         html:not(.lite) .lite-only { display:none !important; }
+        html.lite-forced .lite-toggle { display:none !important; }
         .lite-note { font-size:12px; color:#8fd18f; margin-top:6px; }
     </style>
-    <script>if(location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'))document.documentElement.classList.add('lite');</script>
+    <script>(function(){var d=document.documentElement,app=location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'),off=false;try{off=localStorage.getItem('rlt_lite')==='0';}catch(e){}if(app)d.classList.add('lite-forced');if(app||!off)d.classList.add('lite');window.addEventListener('storage',function(e){if(e.key==='rlt_lite'&&!app)location.reload();});})();</script>
 </head>
 <body>
 
@@ -820,6 +821,21 @@
 
     <!-- BOTÓN ABRIR CONFIGURACIÓN (ocupa las dos columnas) -->
     <button class="btn-open-config" onclick="openSettings()">⚙️ Configuración de la Mesa</button>
+
+    <!-- VERSIÓN LIGERA (solo web; en el programa y la app Android es fija) -->
+    <div class="toggle-row lite-toggle">
+        <button id="btnLiteToggle" class="btn-spin-toggle" style="flex:1;" onclick="window.toggleLite()">
+            🍃 Versión ligera: <span id="liteToggleLabel">ACTIVADA</span>
+        </button>
+    </div>
+    <script>
+        document.getElementById('liteToggleLabel').textContent = document.documentElement.classList.contains('lite') ? 'ACTIVADA' : 'DESACTIVADA (con efectos)';
+        window.toggleLite = function() {
+            var on = document.documentElement.classList.contains('lite');
+            try { localStorage.setItem('rlt_lite', on ? '0' : '1'); } catch (e) {}
+            location.reload();
+        };
+    </script>
 
     <!-- TOGGLE RÁPIDO GIRO DE BOLA -->
     <div class="toggle-row lite-hide">
