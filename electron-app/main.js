@@ -32,6 +32,9 @@ const CSP = [
 ].join('; ');
 
 let mainWindow = null;
+let servingUpdates = false;   // se recalcula al iniciar y al aplicar una actualización
+let updating = false;
+const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 // ── Directorios ───────────────────────────────────────────────────────────────
 function getBundledWebDir() {
@@ -66,7 +69,7 @@ function startServer(callback) {
     const bundledWebDir = getBundledWebDir();
     const userWebDir = getUserWebDir();
     // Los archivos descargados solo se usan si son más nuevos que los del instalador
-    const useUpdates = userVersion() > bundledVersion();
+    servingUpdates = userVersion() > bundledVersion();
 
     srv.use(function(req, res, next) {
         if (ALLOWED_HOSTS.indexOf(req.headers.host) === -1) {
@@ -87,19 +90,18 @@ function startServer(callback) {
         next();
     });
 
-    if (useUpdates) {
-        srv.use(function(req, res, next) {
-            var rel;
-            try { rel = decodeURIComponent(req.path).replace(/^\/+/, ''); } catch (e) { return res.status(400).end(); }
-            if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-            var file = safeJoin(userWebDir, rel);
-            if (!file) return res.status(404).end();
-            fs.stat(file, function(err, st) {
-                if (!err && st.isFile()) return res.sendFile(file, { dotfiles: 'deny' });
-                next();
-            });
+    srv.use(function(req, res, next) {
+        if (!servingUpdates) return next();
+        var rel;
+        try { rel = decodeURIComponent(req.path).replace(/^\/+/, ''); } catch (e) { return res.status(400).end(); }
+        if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+        var file = safeJoin(userWebDir, rel);
+        if (!file) return res.status(404).end();
+        fs.stat(file, function(err, st) {
+            if (!err && st.isFile()) return res.sendFile(file, { dotfiles: 'deny' });
+            next();
         });
-    }
+    });
 
     srv.use(express.static(bundledWebDir, { dotfiles: 'deny', index: ['index.html'] }));
     srv.use(function(req, res) { res.status(404).type('text/plain').send('Not found'); });
@@ -128,6 +130,7 @@ function httpsGetBuffer(url, maxBytes, cb) {
 }
 
 function checkForUpdates() {
+    if (updating) return;
     httpsGetBuffer(VERSION_URL, MAX_MANIFEST_BYTES, function(err, buf) {
         if (err) return; // sin internet: seguir con la versión actual
         var manifest;
@@ -142,6 +145,7 @@ function checkForUpdates() {
             return SAFE_NAME.test(f) && /^[a-f0-9]{64}$/.test(String(hashes[f]));
         });
         if (!valid) return;
+        updating = true;
         downloadUpdate(remoteVer, files, hashes);
     });
 }
@@ -171,6 +175,7 @@ function downloadUpdate(version, files, hashes) {
 
 function abort(staging) {
     fs.rmSync(staging, { recursive: true, force: true });
+    updating = false;
 }
 
 // Cambio atómico: o se usa la versión completa nueva o se sigue con la anterior
@@ -183,11 +188,21 @@ function activate(staging, version) {
         if (fs.existsSync(live)) fs.renameSync(live, old);
         fs.renameSync(staging, live);
         fs.rmSync(old, { recursive: true, force: true });
-        console.log('Actualización v' + version + ' verificada. Se aplicará en el próximo inicio.');
+        servingUpdates = true;
+        updating = false;
+        console.log('Actualización v' + version + ' verificada y aplicada.');
+        applyNow();
     } catch (e) {
         if (!fs.existsSync(live) && fs.existsSync(old)) fs.renameSync(old, live);
         abort(staging);
     }
+}
+
+// Recarga operador y pantalla de la mesa: la pantalla completa es de la ventana y se mantiene
+function applyNow() {
+    BrowserWindow.getAllWindows().forEach(function(w) {
+        if (!w.isDestroyed()) w.webContents.reloadIgnoringCache();
+    });
 }
 
 // ── Seguridad de ventanas ─────────────────────────────────────────────────────
@@ -262,6 +277,7 @@ function createWindow() {
     mainWindow.loadURL(ORIGIN + '/operador/');
     mainWindow.webContents.once('did-finish-load', function() {
         setTimeout(checkForUpdates, 5000);
+        setInterval(checkForUpdates, CHECK_EVERY_MS);
     });
     mainWindow.on('closed', function() { mainWindow = null; });
 }

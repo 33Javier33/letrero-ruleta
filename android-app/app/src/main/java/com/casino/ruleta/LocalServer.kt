@@ -10,7 +10,10 @@ class LocalServer(private val port: Int, private val context: Context) : NanoHTT
 
     private val updatedDir = File(context.filesDir, "web")
     private val allowedHosts = setOf("127.0.0.1:$port", "localhost:$port")
-    private val useUpdates = Updater.userVersion(context) > Updater.bundledVersion(context)
+    @Volatile private var useUpdates = Updater.userVersion(context) > Updater.bundledVersion(context)
+
+    /** Tras aplicar una actualización: empezar a servir los archivos nuevos sin reiniciar la app. */
+    fun refresh() { useUpdates = Updater.userVersion(context) > Updater.bundledVersion(context) }
 
     companion object {
         private const val CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; " +
@@ -51,6 +54,7 @@ class LocalServer(private val port: Int, private val context: Context) : NanoHTT
         r.addHeader("X-Content-Type-Options", "nosniff")
         r.addHeader("X-Frame-Options", "DENY")
         r.addHeader("Referrer-Policy", "no-referrer")
+        r.addHeader("Cache-Control", "no-cache")
         return r
     }
 

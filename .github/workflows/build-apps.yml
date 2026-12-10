@@ -57,7 +57,7 @@ jobs:
         run: |
           $webDir = "electron-app\bundled-web"
           New-Item -ItemType Directory -Force -Path "$webDir\operador" | Out-Null
-          $files = @("index.html","index2.html","sw.js","manifest.json","version.json",
+          $files = @("index.html","index2.html","letrero.html","letrero2.html","sw.js","manifest.json","version.json",
                      "dreams-logo.png","roulette-pie.png","casino-bg.jpg",
                      "chile-flag.jpg","chile-flag-wood.jpg","wc26-logo.jpg",
                      "wc26-ball.jpg","chile18-bg.jpg","roulette-3d.jpg",
@@ -107,7 +107,7 @@ jobs:
         run: |
           WEB="android-app/app/src/main/assets/web"
           mkdir -p "$WEB/operador"
-          for f in index.html index2.html sw.js manifest.json version.json \
+          for f in index.html index2.html letrero.html letrero2.html sw.js manifest.json version.json \
                    dreams-logo.png roulette-pie.png casino-bg.jpg \
                    chile-flag.jpg chile-flag-wood.jpg wc26-logo.jpg \
                    wc26-ball.jpg chile18-bg.jpg roulette-3d.jpg \

@@ -23,6 +23,7 @@ class DisplayActivity : Activity() {
         val wv = WebView(this)
         setContentView(wv)
         MainActivity.setupWebView(wv)
+        MainActivity.register(wv)
         wv.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 !MainActivity.isLocal(request.url)

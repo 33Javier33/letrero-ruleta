@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,6 +24,33 @@ class MainActivity : Activity() {
         const val BASE = "http://127.0.0.1:$PORT"
 
         private var server: LocalServer? = null
+        private var updaterStarted = false
+        private const val CHECK_EVERY_MS = 5 * 60 * 1000L
+        private val webViews = mutableListOf<java.lang.ref.WeakReference<WebView>>()
+
+        fun register(wv: WebView) { synchronized(webViews) { webViews.add(java.lang.ref.WeakReference(wv)) } }
+
+        // Recarga operador y pantalla de la mesa: la ventana sigue en pantalla completa
+        private fun reloadAll() {
+            Handler(Looper.getMainLooper()).post {
+                synchronized(webViews) {
+                    webViews.removeAll { it.get() == null }
+                    webViews.forEach { it.get()?.reload() }
+                }
+            }
+        }
+
+        // Revisa actualizaciones cada 5 minutos y las aplica al momento
+        fun startUpdater(ctx: Context) {
+            if (updaterStarted) return
+            updaterStarted = true
+            Thread {
+                while (true) {
+                    if (Updater.checkForUpdates(ctx)) { server?.refresh(); reloadAll() }
+                    try { Thread.sleep(CHECK_EVERY_MS) } catch (e: InterruptedException) { break }
+                }
+            }.apply { isDaemon = true }.start()
+        }
 
         fun isLocal(uri: Uri): Boolean =
             uri.scheme == "http" && (uri.host == "127.0.0.1" || uri.host == "localhost") && uri.port == PORT
@@ -60,6 +89,7 @@ class MainActivity : Activity() {
         webView = WebView(this)
         setContentView(webView)
         setupWebView(webView)
+        register(webView)
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -84,7 +114,7 @@ class MainActivity : Activity() {
 
         webView.loadUrl("$BASE/operador/")
 
-        Thread { Updater.checkForUpdates(applicationContext) }.start()
+        startUpdater(applicationContext)
     }
 
     @Deprecated("Deprecated in Java")

@@ -15,6 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = [
     "index.html",
     "index2.html",
+    "letrero.html",
+    "letrero2.html",
     "sw.js",
     "manifest.json",
     "operador/index.html",

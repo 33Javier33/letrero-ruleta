@@ -58,15 +58,16 @@ object Updater {
     private fun sha256(b: ByteArray) =
         MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
-    fun checkForUpdates(ctx: Context) {
+    /** Devuelve true si se descargó y activó una versión nueva. */
+    fun checkForUpdates(ctx: Context): Boolean {
         try {
             val json = JSONObject(String(fetch(VERSION_URL, MAX_MANIFEST), Charsets.UTF_8))
-            val remote = json.getString("version").toIntOrNull() ?: return
-            if (remote <= maxOf(bundledVersion(ctx), userVersion(ctx))) return
-            val hashes = json.optJSONObject("sha256") ?: return
+            val remote = json.getString("version").toIntOrNull() ?: return false
+            if (remote <= maxOf(bundledVersion(ctx), userVersion(ctx))) return false
+            val hashes = json.optJSONObject("sha256") ?: return false
             val names = hashes.keys().asSequence().toList()
-            if (names.isEmpty() || names.size > 50) return
-            if (!names.all { isSafeName(it) && SHA_HEX.matches(hashes.getString(it)) }) return
+            if (names.isEmpty() || names.size > 50) return false
+            if (!names.all { isSafeName(it) && SHA_HEX.matches(hashes.getString(it)) }) return false
 
             val staging = File(ctx.filesDir, "web-staging")
             staging.deleteRecursively()
@@ -74,9 +75,9 @@ object Updater {
             val stagingRoot = staging.canonicalPath + File.separator
             for (name in names) {
                 val data = fetch(BASE_RAW_URL + name, MAX_FILE)
-                if (sha256(data) != hashes.getString(name)) { staging.deleteRecursively(); return }
+                if (sha256(data) != hashes.getString(name)) { staging.deleteRecursively(); return false }
                 val dest = File(staging, name)
-                if (!dest.canonicalPath.startsWith(stagingRoot)) { staging.deleteRecursively(); return }
+                if (!dest.canonicalPath.startsWith(stagingRoot)) { staging.deleteRecursively(); return false }
                 dest.parentFile?.mkdirs()
                 dest.writeBytes(data)
             }
@@ -85,12 +86,14 @@ object Updater {
             val live = File(ctx.filesDir, "web")
             val old = File(ctx.filesDir, "web-old")
             old.deleteRecursively()
-            if (live.exists() && !live.renameTo(old)) { staging.deleteRecursively(); return }
-            if (!staging.renameTo(live)) { old.renameTo(live); staging.deleteRecursively(); return }
+            if (live.exists() && !live.renameTo(old)) { staging.deleteRecursively(); return false }
+            if (!staging.renameTo(live)) { old.renameTo(live); staging.deleteRecursively(); return false }
             old.deleteRecursively()
+            return true
         } catch (e: Exception) {
             // Sin internet o descarga inválida: se sigue con la versión actual
             File(ctx.filesDir, "web-staging").deleteRecursively()
+            return false
         }
     }
 }

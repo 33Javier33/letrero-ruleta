@@ -1,8 +1,10 @@
 {
-  "version": "193",
+  "version": "194",
   "files": [
     "index.html",
     "index2.html",
+    "letrero.html",
+    "letrero2.html",
     "sw.js",
     "manifest.json",
     "operador/index.html",
@@ -16,11 +18,13 @@
     "lim-anonuevo.jpg"
   ],
   "sha256": {
-    "index.html": "81fb608344854088c0d7a81c06b7c6383244872af0398358fed92469668b3b36",
-    "index2.html": "971c3cea35b198325e4f0a64a81306aa276dcb8577028ccfe783ddac384347ae",
-    "sw.js": "41c357d85395e367508f479610dac7e3d6a1523e8afc05161e9effb7c7e69b26",
+    "index.html": "c22d1e7f022e3332a5617cb8175432f33ef42ed2904a1a23d9bc0cc90919bcab",
+    "index2.html": "6b9d8932efd3ad1d28581b6995a17b4399fddc8208dfc47d7406a0295dcb8348",
+    "letrero.html": "6af6f0aa02108e2ba94c24896886bfe497f0d09c4216a21ed0aa58eea7ddc6b1",
+    "letrero2.html": "03cf4476f2cd9db33f9cab36c1d97b09ec78f79aae9a225808613ece12a8a618",
+    "sw.js": "899ca7ccdb74cade1ec902677e4574aaafbc795315b1e1c0df27aafd811309da",
     "manifest.json": "7f3628e8e0eb2cd1e45299aa87e72a82d7a2c1bb092d646971c78ba93a71ef88",
-    "operador/index.html": "d8a23ae991a8791e15e97bebdd8c734c6cca9ff94b362dd25a37d97519d06c05",
+    "operador/index.html": "caacabe8d33805d5aa4b2e412e857af6f9f28f95c50c04c25ded077e94571934",
     "operador/sw.js": "66c920ec22572011b1670da4c92b3ff2b4a156e11b8f7ec850799eb72947bbf5",
     "operador/manifest.json": "9da70dfd0e831422f3d8bc8ecd558f197b61cf1a1d69d1cb82cbfcbb969e0df8",
     "navidad-bg.jpg": "c26d01ddd1d273378d8d5101f363a409e97eca1dfcfb5e5493d4296b40d7ab26",
@@ -28,6 +32,6 @@
     "anonuevo-bg.jpg": "5edad9a91d963cf3d882e3a81788ddc1a574d7d83ad49e947c16bcb9d22e115b",
     "anonuevo-logo.png": "d098cdf91b3439f4ea2c82f2d92343c453408d298634712951f55ee1a0693f4d",
     "lim-navidad.jpg": "4dba7aee3cde8c62bb312ec11b5c5a79b144b16d827f937b77bca3c8198a7d7d",
-    "lim-anonuevo.jpg": "61b86223db2242e24d3c5a13783a0ae31e1155fa435d4739bea465ca6c8beb1a"
+    "lim-anonuevo.jpg": "18dc210524e6be997b93764ea29e3d03e4db6f956c864da19db918dfbfa101db"
   }
 }
