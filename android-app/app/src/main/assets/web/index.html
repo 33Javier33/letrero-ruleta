@@ -21,6 +21,7 @@
     if(e.key==='rlt_lim_fx'){if(window.wLF)window.wLF(e.newValue||'none');}
     if(e.key==='rlt_hub_bg'){if(window.wHB)window.wHB(e.newValue||'cielo');}
 });}());</script>
+    <script>/* Versión ligera: programa Windows (12399) y app Android (8765) */if(location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'))document.documentElement.classList.add('lite');</script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
         /* --s = container width (fits 9:16 into any screen) | --u = 1 design-px */
@@ -500,6 +501,13 @@
         body.hc-mode-4 .cold-box { background:linear-gradient(135deg,rgba(0,50,160,.9),rgba(0,10,80,.95)) !important; box-shadow:0 0 calc(var(--u)*8) rgba(60,140,255,.4) !important; }
         body.hc-mode-4 .num-circle,
         body.hc-mode-4 .stat-number { width:calc(var(--u)*27) !important; height:calc(var(--u)*27) !important; font-size:calc(var(--u)*11) !important; }
+        /* ====== VERSIÓN LIGERA (apps .exe / .apk): sin animaciones ni efectos ====== */
+        html.lite *, html.lite *::before, html.lite *::after { animation:none !important; transition:none !important; }
+        html.lite .fire-layer, html.lite .snow-layer, html.lite .flame, html.lite .snowflake { display:none !important; }
+        html.lite [class*="fx-hot-"]::before, html.lite [class*="fx-hot-"]::after,
+        html.lite [class*="fx-cold-"]::before, html.lite [class*="fx-cold-"]::after { display:none !important; }
+        html.lite .hot-box { background:linear-gradient(135deg,rgba(180,40,0,.9),rgba(90,5,0,.95)) !important; }
+        html.lite .cold-box { background:linear-gradient(135deg,rgba(0,50,160,.9),rgba(0,10,80,.95)) !important; }
     </style>
 </head>
 <body>
@@ -666,7 +674,21 @@
 
 <script>
 function resizeCanvas(){var w=document.getElementById('wheelWrapper'),sz=w.offsetWidth,c=document.getElementById('wheelCanvas');c.width=sz;c.height=sz;mO={ob:sz*.486,or:sz*.459,no:sz*.439,ni:sz*.318,ii:sz*.291,hr:sz*.068,fs:Math.max(4,sz*.047),aw:sz*.024,br:sz*.024,diamonds:true};}
-window.addEventListener('resize',resizeCanvas);
+var LITE=document.documentElement.classList.contains('lite');
+window.addEventListener('resize',function(){resizeCanvas();if(LITE)liteRefresh(true);});
+// Versión ligera: el cilindro se dibuja una vez, quieto, con el último número arriba
+var _liteSig='';
+function liteRefresh(force){
+    var raw=localStorage.getItem(LS)||'';
+    var sig=[raw,localStorage.getItem('rlt_wheel_theme'),localStorage.getItem('ruleta_nombre'),localStorage.getItem('rlt_hub_bg')].join('|');
+    if(!force&&sig===_liteSig)return;
+    _liteSig=sig;
+    var hist=[];try{hist=JSON.parse(raw).history||[];}catch(e){}
+    var order=getActiveWheelOrder(),idx=hist.length?order.indexOf(hist[hist.length-1]):-1;
+    wA=idx>=0?-Math.PI/2-idx*(2*Math.PI/order.length):0;
+    var c=document.getElementById('wheelCanvas');if(!c)return;
+    if((localStorage.getItem('rlt_wheel_theme')||'top')==='classic'){drawWheelClassic(c,wA,mO);}else{drawWheel(c,wA,mO);}
+}
 
 var WHEEL_ORDER=['0','28','9','26','30','11','7','20','32','17','5','22','34','15','3','24','36','13','1','00','27','10','25','29','12','8','19','31','18','6','21','33','16','4','23','35','14','2'];
 var WHEEL_ORDER_FR=['0','32','15','19','4','21','2','25','17','34','6','27','13','36','11','30','8','23','10','00','5','24','16','33','1','20','14','31','9','22','18','29','7','28','12','35','3','26'];
@@ -936,7 +958,7 @@ function _schedAnim(moving){
     if(moving){_animHandle=requestAnimationFrame(animW);}
     else{_animHandle=setTimeout(function(){_animHandle=requestAnimationFrame(animW);},240);}
 }
-function _wakeAnim(){clearTimeout(_animHandle);cancelAnimationFrame(_animHandle);_animHandle=requestAnimationFrame(animW);}
+function _wakeAnim(){if(LITE){liteRefresh(true);return;}clearTimeout(_animHandle);cancelAnimationFrame(_animHandle);_animHandle=requestAnimationFrame(animW);}
 function animW(){
     var ph=ballAnim.phase;
     var moving=ph==='spin'||ph==='settle';
@@ -1040,12 +1062,13 @@ function updateScreen(data){
         elN.className='current-number-display';
         elN.innerHTML='<img src="/dreams-logo.png" style="width:78%;height:78%;object-fit:contain;border-radius:50%;opacity:0.88;">';
     }
+    if(LITE)liteRefresh();
 }
 
 function applyHcFx(){
     if(!h1||!h2||!h3||!c1||!c2||!c3)return;
-    var hotFx=localStorage.getItem('rlt_hc_hot_fx')||'none';
-    var coldFx=localStorage.getItem('rlt_hc_cold_fx')||'none';
+    var hotFx=LITE?'none':(localStorage.getItem('rlt_hc_hot_fx')||'none');
+    var coldFx=LITE?'none':(localStorage.getItem('rlt_hc_cold_fx')||'none');
     var aH=['fx-hot-flame','fx-hot-ring','fx-hot-ember'];
     var aC=['fx-cold-snow','fx-cold-frost','fx-cold-burst','fx-cold-mist'];
     [h1,h2,h3].forEach(function(el){var w=el&&el.parentElement;if(!w)return;aH.forEach(function(c){w.classList.remove(c);});if(hotFx!=='none')w.classList.add('fx-hot-'+hotFx);});
@@ -1087,7 +1110,7 @@ function runDemoStep(){
     }
 }
 function startDemoSim(){
-    if(demoSimActive)return;
+    if(LITE||demoSimActive)return;
     demoSimActive=true;demoSimHistory=[];
     if(demoOv){demoOv.classList.add('active');showDemoOverlayContent();}
     demoSimTimer=setTimeout(function(){
@@ -1261,7 +1284,7 @@ function checkStorage(){
             if(demoSimActive&&d.history&&d.history.length){
                 stopDemoSim();
             }
-            if(d.history&&d.history.length&&localStorage.getItem('rlt_ballspin')==='1'&&!ballAnim.active){spinToNumber(d);_wakeAnim();}
+            if(!LITE&&d.history&&d.history.length&&localStorage.getItem('rlt_ballspin')==='1'&&!ballAnim.active){spinToNumber(d);_wakeAnim();}
             else{updateScreen(d);}
         }catch(ex){}
     }
@@ -1310,7 +1333,7 @@ function lspinAnimCol(colN,newHdr){
     document.querySelectorAll('.limits-table tbody tr').forEach(function(row,i){var c=row.querySelector('td:nth-child('+colN+')');if(!c)return;c.classList.remove('lbl-spin');void c.offsetWidth;c.style.animationDelay=(170+i*170)+'ms';c.classList.add('lbl-spin');});
 }
 function updateLimitsSpin(){
-    var on=localStorage.getItem('rlt_limits_spin')==='1';
+    var on=!LITE&&localStorage.getItem('rlt_limits_spin')==='1';
     if(on===lastLimSpin)return;
     lastLimSpin=on;
     if(lspinIv){clearInterval(lspinIv);lspinIv=null;}
@@ -1340,6 +1363,7 @@ function checkThemes(){
     if(lf!==lastLimFx){lastLimFx=lf;window.wLF(lf);}
     if(hb!==lastHubBg){lastHubBg=hb;window.wHB(hb);}
     updateLimitsSpin();
+    if(LITE)liteRefresh();
     var sm=localStorage.getItem('rlt_stats_mode')||'1';
     document.body.classList.remove('stats-mode-1','stats-mode-2','stats-mode-3');
     document.body.classList.add('stats-mode-'+sm);
@@ -1373,11 +1397,11 @@ window.onload=function(){
     var elCN=document.getElementById('casinoNombreDisplay');
     var elDCN=document.getElementById('demoCasinoNombre');
     var cnSaved=localStorage.getItem('rlt_casino_nombre');
-    if(cnSaved){if(elCN)elCN.textContent=cnSaved;if(elDCN)elDCN.textContent=cnSaved;}
+    if(cnSaved&&!LITE){if(elCN)elCN.textContent=cnSaved;if(elDCN)elDCN.textContent=cnSaved;}
     if(localStorage.getItem('rlt_demo')==='1')startDemoSim();
     window.addEventListener('storage',function(e){
         if(e.key==='ruleta_nombre'){if(elT)elT.textContent=e.newValue;if(demoNomEl)demoNomEl.textContent=e.newValue||'RULETA AMERICANA';ballAnim.phase='idle';ballAnim.active=false;wA=0;}
-        if(e.key==='rlt_casino_nombre'){var v=e.newValue||'CASINO PUERTO VARAS';if(elCN)elCN.textContent=v;if(elDCN)elDCN.textContent=v;}
+        if(e.key==='rlt_casino_nombre'&&!LITE){var v=e.newValue||'CASINO PUERTO VARAS';if(elCN)elCN.textContent=v;if(elDCN)elDCN.textContent=v;}
         if(e.key==='rlt_demo'){if(e.newValue==='1')startDemoSim();else stopDemoSim();}
         if(e.key==='rlt_demo_tutorial'&&demoSimActive&&demoOv&&demoOv.classList.contains('active'))showDemoOverlayContent();
     });
@@ -1421,6 +1445,7 @@ window.onload=function(){
         document.head.appendChild(ts2);
     })();
     // Apply saved pizarra + lim themes (checkThemes handles this on load and every 300ms)
+    if(!LITE){
     // Logo pulse every 9s
     setInterval(function(){var lg=document.getElementById('tableLogoImg');if(lg){lg.classList.add('logo-pulse');setTimeout(function(){lg.classList.remove('logo-pulse');},1400);}},9000);
     // Title shine every 14s
@@ -1480,6 +1505,7 @@ window.onload=function(){
         bc.classList.remove('chile-entry');void bc.offsetWidth;
         bc.classList.add('chile-entry');
     },8000);
+    }
     var cp=0;
     function goPanel(i){
         var p=document.getElementById('panel-'+cp),d=document.getElementById('dot-'+cp);

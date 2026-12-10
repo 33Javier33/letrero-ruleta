@@ -749,7 +749,13 @@
         .ask-btns button { flex:1; padding:13px; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer; border:none; }
         .ask-no { background:#333; color:#ddd; }
         .ask-yes { background:#d93030; color:#fff; }
+        /* ====== VERSIÓN LIGERA (apps .exe / .apk) ====== */
+        html.lite *, html.lite *::before, html.lite *::after { animation:none !important; transition:none !important; }
+        html.lite .lite-hide { display:none !important; }
+        html:not(.lite) .lite-only { display:none !important; }
+        .lite-note { font-size:12px; color:#8fd18f; margin-top:6px; }
     </style>
+    <script>if(location.hostname==='127.0.0.1'&&(location.port==='12399'||location.port==='8765'))document.documentElement.classList.add('lite');</script>
 </head>
 <body>
 
@@ -768,6 +774,7 @@
         <img src="/dreams-logo.png" class="op-dreams-logo" alt="Dreams">
         <h1 id="panelTitle">⚙️ Panel de Operador — Ruleta Americana</h1>
         <p>Casino Puerto Varas · Los cambios se reflejan instantáneamente en la pantalla de la mesa</p>
+        <p class="lite-only lite-note">🍃 Versión ligera: sin animaciones ni efectos para ahorrar recursos</p>
         <div style="display:flex;gap:8px;align-items:stretch;margin-top:12px;">
             <button class="btn-pantalla" style="flex:1;margin-top:0;" onclick="abrirPantalla()">
                 📺 Abrir Pantalla de la Mesa en Nueva Ventana
@@ -815,7 +822,7 @@
     <button class="btn-open-config" onclick="openSettings()">⚙️ Configuración de la Mesa</button>
 
     <!-- TOGGLE RÁPIDO GIRO DE BOLA -->
-    <div class="toggle-row">
+    <div class="toggle-row lite-hide">
         <button id="btnSpinToggle" class="btn-spin-toggle" style="flex:1;" onclick="window.toggleBallSpin()">
             🌀 Giro de bola al entrar: <span id="spinToggleLabel">ACTIVADO</span>
         </button>
@@ -823,14 +830,14 @@
     </div>
 
     <!-- TOGGLE RUEDA EN REPOSO -->
-    <div class="toggle-row">
+    <div class="toggle-row lite-hide">
         <button id="btnWheelIdleToggle" class="btn-spin-toggle" style="flex:1;" onclick="window.toggleWheelIdle()">
             🎡 Rueda en reposo: <span id="wheelIdleLabel">GIRANDO</span>
         </button>
     </div>
 
     <!-- TOGGLE PANTALLA DEMO -->
-    <div class="toggle-row">
+    <div class="toggle-row lite-hide">
         <button id="btnDemoToggle" class="btn-spin-toggle" style="flex:1;" onclick="window.toggleDemo()">
             🎬 Pantalla Demo: <span id="demoToggleLabel">DESACTIVADA</span>
         </button>
@@ -838,7 +845,7 @@
     </div>
 
     <!-- TOGGLE TUTORIAL DE JUGADAS (requiere Demo activo) -->
-    <div class="toggle-row">
+    <div class="toggle-row lite-hide">
         <button id="btnTutorialToggle" class="btn-spin-toggle" style="flex:1;" onclick="window.toggleDemoTutorial()">
             📚 Tutorial de jugadas: <span id="tutorialToggleLabel">DESACTIVADO</span>
         </button>
@@ -895,7 +902,7 @@
                 <div class="input-group"><label>Mínimo:</label><input type="text" inputmode="numeric" id="inputMinSimples"></div>
                 <div class="input-group"><label>Máximo:</label><input type="text" inputmode="numeric" id="inputMaxSimples"></div>
                 <button class="btn-save-limits" id="btnUpdateLimits">💾 Guardar Límites en Pantalla</button>
-                <div class="toggle-row" style="margin-top:10px;">
+                <div class="toggle-row lite-hide" style="margin-top:10px;">
                     <button id="btnLimSpin" class="btn-spin-toggle" style="flex:1;font-size:13px;padding:10px 8px;" onclick="window.toggleLimSpin()">
                         🔄 Rotación de columnas: <span id="limSpinLabel">DESACTIVADA</span>
                     </button>
@@ -907,9 +914,10 @@
         <div class="nombre-ruleta-section" data-tab="mesa">
             <h3>Nombre del Casino</h3>
             <p style="font-size:12px;color:#777;margin-bottom:10px;">Aparece al pie de la tarjeta de límites.</p>
-            <input type="text" id="inputCasinoNombre" maxlength="40" placeholder="CASINO PUERTO VARAS"
+            <p class="lite-only" style="padding:10px 12px;border-radius:7px;border:1px solid #444;background:#111;color:#e6b800;font-size:14px;letter-spacing:1px;">🔒 CASINO PUERTO VARAS <span style="color:#777;font-size:11px;letter-spacing:0;">(fijo en esta versión)</span></p>
+            <input type="text" class="lite-hide" id="inputCasinoNombre" maxlength="40" placeholder="CASINO PUERTO VARAS"
                 style="width:100%;padding:10px 12px;border-radius:7px;border:1px solid #444;background:#111;color:#fff;font-size:14px;letter-spacing:1px;outline:none;">
-            <button id="btnGuardarCasinoNombre"
+            <button id="btnGuardarCasinoNombre" class="lite-hide"
                 style="margin-top:8px;width:100%;padding:10px;border-radius:7px;border:none;background:#1a6a1a;color:#fff;font-size:14px;font-weight:bold;cursor:pointer;">
                 Guardar Nombre
             </button>
@@ -928,7 +936,7 @@
         </div>
 
         <!-- ANIMACIÓN DE BOLA — columna derecha -->
-        <div class="nombre-ruleta-section" data-tab="efectos">
+        <div class="nombre-ruleta-section lite-hide" data-tab="efectos">
             <h3 style="display:flex;align-items:center;justify-content:space-between;">6. Animación Ruleta
                 <button class="help-btn" onclick="openHelp('ballspin')" title="Ayuda: animación de la bolita">?</button>
             </h3>
@@ -982,7 +990,7 @@
         </div>
 
         <!-- EFECTOS DE BOLAS — columna derecha -->
-        <div class="nombre-ruleta-section" data-tab="efectos">
+        <div class="nombre-ruleta-section lite-hide" data-tab="efectos">
             <h3 style="display:flex;align-items:center;justify-content:space-between;">10. Efectos de Bolas
                 <button class="help-btn" onclick="openHelp('efectos')" title="Ayuda: efectos de bolas">?</button>
             </h3>
@@ -1108,7 +1116,7 @@
         </div>
 
         <!-- EFECTOS DE LÍMITES -->
-        <div class="nombre-ruleta-section cfg-full" data-tab="visual" data-acc-group="tarjeta">
+        <div class="nombre-ruleta-section cfg-full lite-hide" data-tab="visual" data-acc-group="tarjeta">
             <h3 style="margin-bottom:12px;">Efectos de Límites</h3>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
                 <button class="tema-swatch lim-fx-btn" data-lim-fx="none" style="background:#0a0a18;min-height:52px;">
@@ -1151,13 +1159,13 @@
         <div class="nombre-ruleta-section cfg-full" data-tab="visual" data-acc-group="hcmode" style="display:none;">
             <h3 style="margin-bottom:12px;">Modo de visualización</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button class="btn-nombre hc-mode-btn" data-hc-mode="1" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
+                <button class="btn-nombre hc-mode-btn lite-hide" data-hc-mode="1" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
                     🔥❄ Normal<br><span style="font-size:10px;opacity:0.7;">Con efectos</span>
                 </button>
                 <button class="btn-nombre hc-mode-btn" data-hc-mode="2" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
                     ⭕ Normal<br><span style="font-size:10px;opacity:0.7;">Sin efectos</span>
                 </button>
-                <button class="btn-nombre hc-mode-btn" data-hc-mode="3" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
+                <button class="btn-nombre hc-mode-btn lite-hide" data-hc-mode="3" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
                     🔥↔❄ Fila<br><span style="font-size:10px;opacity:0.7;">Con efectos</span>
                 </button>
                 <button class="btn-nombre hc-mode-btn" data-hc-mode="4" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
@@ -1167,8 +1175,8 @@
         </div>
 
         <!-- ACORDEÓN: PULSO CALIENTES/FRÍOS -->
-        <div class="acc-header" data-tab="visual" data-acc-toggle="hcpulse">💫 Pulso Cal/Frío <span class="acc-icon">▼</span></div>
-        <div class="nombre-ruleta-section cfg-full" data-tab="visual" data-acc-group="hcpulse" style="display:none;">
+        <div class="acc-header lite-hide" data-tab="visual" data-acc-toggle="hcpulse">💫 Pulso Cal/Frío <span class="acc-icon">▼</span></div>
+        <div class="nombre-ruleta-section cfg-full lite-hide" data-tab="visual" data-acc-group="hcpulse" style="display:none;">
             <h3 style="margin-bottom:12px;">Pulso cada 8 segundos</h3>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
                 <button class="btn-nombre hc-pulse-btn" data-hc-pulse="0" style="padding:14px 6px;font-size:12px;line-height:1.4;text-align:center;">
@@ -1195,7 +1203,7 @@
             </button>
 
             <!-- Grid de efectos calientes / fríos -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="lite-hide" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
 
                 <!-- EFECTOS CALIENTES -->
                 <div>
@@ -1833,6 +1841,7 @@
 
         // ===== MODOS CALIENTES/FRÍOS =====
         var curHcMode=localStorage.getItem('rlt_hc_mode')||'1';
+        if(document.documentElement.classList.contains('lite')&&(curHcMode==='1'||curHcMode==='3')){curHcMode=String(+curHcMode+1);localStorage.setItem('rlt_hc_mode',curHcMode);}
         function updateHcModeButtons(){
             document.querySelectorAll('.hc-mode-btn').forEach(function(b){
                 b.classList.toggle('selected',b.dataset.hcMode===curHcMode);
