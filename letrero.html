@@ -328,7 +328,7 @@
         .lim-anonuevo { --lim-bg:linear-gradient(rgba(0,0,8,0.34),rgba(0,0,8,0.22) 45%,rgba(0,0,8,0.40)),#05050c url(/lim-anonuevo.jpg) center 22%/cover no-repeat !important; --lim-border:#e0b040 !important; }
         .lim-navidad .limits-table th,.lim-navidad .limits-table td,.lim-navidad .row-label { color:#fff !important; text-shadow:0 1px 4px rgba(0,0,0,0.95),0 0 10px rgba(0,0,0,0.8) !important; }
         /* Año Nuevo: foto con muchas luces -> panel oscuro tras cada monto y contorno negro en los números */
-        .lim-anonuevo .limits-table td:not(.row-label) { color:#fff !important; background:rgba(0,0,10,0.62) !important; border-radius:calc(var(--u)*8); text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 calc(var(--u)*6) rgba(0,0,0,0.9) !important; }
+        .lim-anonuevo .limits-table td:not(.row-label) { color:#fff !important; background:radial-gradient(ellipse at center,rgba(0,0,10,0.42) 0%,rgba(0,0,10,0.22) 55%,rgba(0,0,10,0) 100%) !important; text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 0 calc(var(--u)*8) rgba(0,0,0,1),0 0 calc(var(--u)*14) rgba(0,0,0,0.85) !important; }
         .lim-anonuevo .limits-table th,.lim-anonuevo .row-label { color:#ffd54a !important; text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 calc(var(--u)*6) rgba(0,0,0,0.95) !important; }
         .lim-navidad .casino-name,.lim-anonuevo .casino-name { color:#ffd54a !important; text-shadow:0 1px 4px rgba(0,0,0,0.95) !important; }
         /* lim-cartas CSS injected by JS at runtime */
@@ -467,14 +467,18 @@
 
         /* ====== MODOS ESTADÍSTICAS ====== */
         /* Modo 2: Resumen — todos los paneles visibles apilados */
-        body.stats-mode-2 .stat-panel { display:block !important; animation:none !important; padding-bottom:calc(var(--u)*5) !important; }
+        body.stats-mode-2 .stat-panel { display:block !important; animation:none !important; padding-bottom:calc(var(--u)*2) !important; }
         body.stats-mode-2 .carousel-dots { display:none !important; }
-        body.stats-mode-2 .panel-title { font-size:calc(var(--u)*8) !important; padding-bottom:calc(var(--u)*1) !important; }
-        body.stats-mode-2 .pct-labels { margin-bottom:calc(var(--u)*2) !important; }
-        body.stats-mode-2 .pct-label { font-size:calc(var(--u)*7) !important; }
-        body.stats-mode-2 .pct-label span { font-size:calc(var(--u)*13) !important; }
-        body.stats-mode-2 .pct-bar-container { height:calc(var(--u)*6) !important; }
+        body.stats-mode-2 .panel-title { font-size:calc(var(--u)*7) !important; padding-bottom:calc(var(--u)*1) !important; }
+        body.stats-mode-2 .pct-labels { margin-bottom:calc(var(--u)*1) !important; }
+        body.stats-mode-2 .pct-label { font-size:calc(var(--u)*6) !important; }
+        body.stats-mode-2 .pct-label span { font-size:calc(var(--u)*11) !important; }
+        body.stats-mode-2 .pct-bar-container { height:calc(var(--u)*4) !important; }
         body.stats-mode-2 .stats-container { gap:0 !important; }
+        /* Resumen: logo más bajo para que quepan los 5 paneles (el cilindro se ajusta solo con fitLeftColumn) */
+        body.stats-mode-2 .logo-area { flex:0 0 auto !important; min-height:0 !important; max-height:none !important; }
+        body.stats-mode-2 .logo-area img, body.stats-mode-2 #logoImg { width:auto !important; max-width:82% !important; height:calc(var(--u)*70) !important; object-fit:contain; }
+        body.stats-mode-2 .stat-panel { padding-top:calc(var(--u)*2) !important; }
         /* Modo 3: Solo barras — visual puro, sin texto */
         body.stats-mode-3 .stat-panel { display:block !important; animation:none !important; padding-bottom:calc(var(--u)*3) !important; }
         body.stats-mode-3 .carousel-dots { display:none !important; }
@@ -689,7 +693,22 @@
 <script>
 function resizeCanvas(){var w=document.getElementById('wheelWrapper'),sz=w.offsetWidth,c=document.getElementById('wheelCanvas');c.width=sz;c.height=sz;mO={ob:sz*.486,or:sz*.459,no:sz*.439,ni:sz*.318,ii:sz*.291,hr:sz*.068,fs:Math.max(4,sz*.047),aw:sz*.024,br:sz*.024,diamonds:true};}
 var LITE=document.documentElement.classList.contains('lite');
-window.addEventListener('resize',function(){resizeCanvas();if(LITE)liteRefresh(true);});
+window.addEventListener('resize',function(){_fitSig='';fitCheck();});
+// Si la columna izquierda no cabe (modos Resumen / Solo barras, logos grandes), el cilindro se achica lo justo
+var _fitSig='';
+function fitLeftColumn(){
+    var col=document.querySelector('.left-column'),ww=document.getElementById('wheelWrapper');if(!col||!ww)return;
+    ww.style.width='';ww.style.height='';
+    var over=col.scrollHeight-col.clientHeight;
+    if(over>0){var cur=ww.offsetWidth,n=Math.max(Math.round(cur*0.45),cur-over-2);ww.style.width=n+'px';ww.style.height=n+'px';}
+    resizeCanvas();
+    if(typeof LITE!=='undefined'&&LITE)liteRefresh(true);
+}
+function fitCheck(){
+    var sig=[localStorage.getItem('rlt_stats_mode'),localStorage.getItem('rlt_hc_mode'),localStorage.getItem('rlt_theme'),innerWidth,innerHeight].join('|');
+    if(sig!==_fitSig){_fitSig=sig;setTimeout(fitLeftColumn,60);}
+}
+
 // Versión ligera: el cilindro se dibuja una vez, quieto, con el último número arriba
 var _liteSig='';
 function liteRefresh(force){
@@ -1380,6 +1399,7 @@ function checkThemes(){
     if(lf!==lastLimFx){lastLimFx=lf;window.wLF(lf);}
     if(hb!==lastHubBg){lastHubBg=hb;window.wHB(hb);}
     updateLimitsSpin();
+    fitCheck();
     if(LITE)liteRefresh();
     var sm=localStorage.getItem('rlt_stats_mode')||'1';
     document.body.classList.remove('stats-mode-1','stats-mode-2','stats-mode-3');
@@ -1394,6 +1414,8 @@ window.addEventListener('storage',function(e){if(e.key===LS)checkStorage();if(e.
 
 window.onload=function(){
     resizeCanvas();
+    setTimeout(function(){_fitSig='';fitCheck();},400);
+    var _lg=document.getElementById('logoImg');if(_lg)_lg.addEventListener('load',function(){_fitSig='';fitCheck();});
     var tl=document.getElementById('tableLogoImg'),ml=document.getElementById('logoImg');if(tl&&ml)tl.src=ml.src;
     elN=document.getElementById('display-current-number');
     elB=document.getElementById('history-board');

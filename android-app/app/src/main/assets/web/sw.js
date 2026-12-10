@@ -1,4 +1,4 @@
-const CACHE = 'pantalla-ruleta-v194';
+const CACHE = 'pantalla-ruleta-v195';
 const FILES = [
     '/',
     '/index.html',
