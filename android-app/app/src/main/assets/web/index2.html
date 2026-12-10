@@ -324,9 +324,11 @@
         .lim-chile .limits-table th,.lim-chile .limits-table td,.lim-chile .casino-name,.lim-chile .row-label { color:#1a0005 !important; text-shadow:0 1px 2px rgba(255,255,255,0.6) !important; }
         /* Tarjeta de límites de temporada */
         .lim-navidad { --lim-bg:linear-gradient(rgba(0,0,0,0.30),rgba(0,0,0,0.30)),#05070d url(/lim-navidad.jpg) center bottom/cover no-repeat !important; --lim-border:#d4af37 !important; }
-        .lim-anonuevo { --lim-bg:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)),#140a02 url(/lim-anonuevo.jpg) center top/cover no-repeat !important; --lim-border:#e0b040 !important; }
-        .lim-navidad .limits-table th,.lim-navidad .limits-table td,.lim-navidad .row-label,
-        .lim-anonuevo .limits-table th,.lim-anonuevo .limits-table td,.lim-anonuevo .row-label { color:#fff !important; text-shadow:0 1px 4px rgba(0,0,0,0.95),0 0 10px rgba(0,0,0,0.8) !important; }
+        .lim-anonuevo { --lim-bg:linear-gradient(rgba(0,0,8,0.34),rgba(0,0,8,0.22) 45%,rgba(0,0,8,0.40)),#05050c url(/lim-anonuevo.jpg) center 40%/cover no-repeat !important; --lim-border:#e0b040 !important; }
+        .lim-navidad .limits-table th,.lim-navidad .limits-table td,.lim-navidad .row-label { color:#fff !important; text-shadow:0 1px 4px rgba(0,0,0,0.95),0 0 10px rgba(0,0,0,0.8) !important; }
+        /* Año Nuevo: foto con muchas luces -> panel oscuro tras cada monto y contorno negro en los números */
+        .lim-anonuevo .limits-table td:not(.row-label) { color:#fff !important; background:rgba(0,0,10,0.62) !important; border-radius:calc(var(--u)*8); text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 calc(var(--u)*6) rgba(0,0,0,0.9) !important; }
+        .lim-anonuevo .limits-table th,.lim-anonuevo .row-label { color:#ffd54a !important; text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 calc(var(--u)*6) rgba(0,0,0,0.95) !important; }
         .lim-navidad .casino-name,.lim-anonuevo .casino-name { color:#ffd54a !important; text-shadow:0 1px 4px rgba(0,0,0,0.95) !important; }
         /* lim-cartas CSS injected by JS at runtime */
 
