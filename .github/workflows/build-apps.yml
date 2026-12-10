@@ -42,8 +42,14 @@ jobs:
         run: npm ci
         working-directory: electron-app
 
-      - name: Audit dependencies
-        run: npm audit --audit-level=moderate
+      # Lo que viaja dentro del programa: cualquier vulnerabilidad detiene el build.
+      # Herramientas de armado (devDependencies): solo altas y críticas.
+      - name: Audit shipped dependencies
+        run: npm audit --omit=dev --audit-level=low
+        working-directory: electron-app
+
+      - name: Audit build tools
+        run: npm audit --audit-level=high
         working-directory: electron-app
 
       - name: Copy web files into Electron bundle
@@ -147,8 +153,8 @@ jobs:
 
   # ── Publica el Release (links fijos en releases/latest/download/...) ────────
   release:
+    # Solo se publica si salieron AMBOS instaladores; si no, los links siguen en la versión anterior
     needs: [build-windows, build-android]
-    if: always() && (needs.build-windows.result == 'success' || needs.build-android.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
