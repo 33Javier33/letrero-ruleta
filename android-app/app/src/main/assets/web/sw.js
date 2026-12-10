@@ -1,4 +1,4 @@
-const CACHE = 'pantalla-ruleta-v190';
+const CACHE = 'pantalla-ruleta-v191';
 const FILES = [
     '/manifest.json',
     '/dreams-logo.png',
@@ -12,7 +12,9 @@ const FILES = [
     '/navidad-bg.jpg',
     '/navidad-logo.png',
     '/anonuevo-bg.jpg',
-    '/anonuevo-logo.png'
+    '/anonuevo-logo.png',
+    '/lim-navidad.jpg',
+    '/lim-anonuevo.jpg'
 ];
 
 self.addEventListener('install', function(e) {

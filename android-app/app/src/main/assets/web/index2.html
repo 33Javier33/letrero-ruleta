@@ -49,8 +49,11 @@
         .logo-area { width:100%; margin-bottom:0; padding-top:calc(var(--u)*4); display:flex; align-items:center; justify-content:center; }
         .logo-area img { width:82%; max-width:calc(var(--u)*240); height:auto; display:block; margin:0 auto; }
         /* Temas de temporada: logo Dreams en el mismo espacio que el original */
-        html[data-tema="navidad"] #logoImg { content:url(/navidad-logo.png); aspect-ratio:346/189; object-fit:contain; }
-        html[data-tema="anonuevo"] #logoImg { content:url(/anonuevo-logo.png); aspect-ratio:346/189; object-fit:contain; }
+        html[data-tema="navidad"] #logoImg { content:url(/navidad-logo.png); }
+        html[data-tema="anonuevo"] #logoImg { content:url(/anonuevo-logo.png); }
+        /* El logo de temporada usa el espacio libre de la columna (pantallas altas), sin achicar lo demás */
+        html[data-tema="navidad"] .logo-area, html[data-tema="anonuevo"] .logo-area { flex:1 1 0; min-height:calc(var(--u)*118); max-height:calc(var(--u)*205); padding-top:calc(var(--u)*2); }
+        html[data-tema="navidad"] #logoImg, html[data-tema="anonuevo"] #logoImg { width:100%; max-width:none; height:100%; object-fit:contain; }
 
         /* RULETA */
         .wheel-wrapper { width:calc(var(--u)*280); height:calc(var(--u)*280); margin-bottom:calc(var(--u)*4); position:relative; flex-shrink:0; }
@@ -319,6 +322,12 @@
         /* Chile flag limits theme */
         .lim-chile { --lim-bg:linear-gradient(rgba(255,255,255,0.58),rgba(255,255,255,0.58)),url(/chile-flag-wood.jpg) center/cover !important; --lim-border:#d52b1e !important; }
         .lim-chile .limits-table th,.lim-chile .limits-table td,.lim-chile .casino-name,.lim-chile .row-label { color:#1a0005 !important; text-shadow:0 1px 2px rgba(255,255,255,0.6) !important; }
+        /* Tarjeta de límites de temporada */
+        .lim-navidad { --lim-bg:linear-gradient(rgba(0,0,0,0.30),rgba(0,0,0,0.30)),#05070d url(/lim-navidad.jpg) center bottom/cover no-repeat !important; --lim-border:#d4af37 !important; }
+        .lim-anonuevo { --lim-bg:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)),#140a02 url(/lim-anonuevo.jpg) center top/cover no-repeat !important; --lim-border:#e0b040 !important; }
+        .lim-navidad .limits-table th,.lim-navidad .limits-table td,.lim-navidad .row-label,
+        .lim-anonuevo .limits-table th,.lim-anonuevo .limits-table td,.lim-anonuevo .row-label { color:#fff !important; text-shadow:0 1px 4px rgba(0,0,0,0.95),0 0 10px rgba(0,0,0,0.8) !important; }
+        .lim-navidad .casino-name,.lim-anonuevo .casino-name { color:#ffd54a !important; text-shadow:0 1px 4px rgba(0,0,0,0.95) !important; }
         /* lim-cartas CSS injected by JS at runtime */
 
         /* LIMITS CARD EFFECTS */

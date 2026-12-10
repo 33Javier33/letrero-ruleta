@@ -24,6 +24,8 @@ FILES = [
     "navidad-logo.png",
     "anonuevo-bg.jpg",
     "anonuevo-logo.png",
+    "lim-navidad.jpg",
+    "lim-anonuevo.jpg",
 ]
 
 

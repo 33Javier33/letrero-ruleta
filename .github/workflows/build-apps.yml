@@ -62,7 +62,8 @@ jobs:
                      "chile-flag.jpg","chile-flag-wood.jpg","wc26-logo.jpg",
                      "wc26-ball.jpg","chile18-bg.jpg","roulette-3d.jpg",
                      "roulette-pie.jpg","roulette-table.jpg",
-                     "navidad-bg.jpg","navidad-logo.png","anonuevo-bg.jpg","anonuevo-logo.png")
+                     "navidad-bg.jpg","navidad-logo.png","anonuevo-bg.jpg","anonuevo-logo.png",
+                     "lim-navidad.jpg","lim-anonuevo.jpg")
           foreach ($f in $files) {
             if (Test-Path $f) { Copy-Item $f "$webDir\" }
           }
@@ -111,7 +112,8 @@ jobs:
                    chile-flag.jpg chile-flag-wood.jpg wc26-logo.jpg \
                    wc26-ball.jpg chile18-bg.jpg roulette-3d.jpg \
                    roulette-pie.jpg roulette-table.jpg \
-                   navidad-bg.jpg navidad-logo.png anonuevo-bg.jpg anonuevo-logo.png; do
+                   navidad-bg.jpg navidad-logo.png anonuevo-bg.jpg anonuevo-logo.png \
+                   lim-navidad.jpg lim-anonuevo.jpg; do
             if [ -f "$f" ]; then cp "$f" "$WEB/"; fi
           done
           cp -r operador/. "$WEB/operador/"
