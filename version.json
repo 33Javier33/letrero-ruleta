@@ -1,5 +1,5 @@
 {
-  "version": "191",
+  "version": "192",
   "files": [
     "index.html",
     "index2.html",
@@ -16,9 +16,9 @@
     "lim-anonuevo.jpg"
   ],
   "sha256": {
-    "index.html": "506a00c53f3b64d587e94fffe68b4c7e8e324791e0066f384c32e13ab906ad2c",
-    "index2.html": "b66584c375af346e1fed08255c44f8c4ca0f8c4118cd01038da66e3de9394d66",
-    "sw.js": "5f38bd41f63a67b89d0f46356cab209ad035a5d90b3ad36d2ce4357d6cc94797",
+    "index.html": "0daa4482f76aca019db0654fc7520c894d05b82fc98d5f559ca8cf87608e8866",
+    "index2.html": "a445ed59a42e75d3463fae225399ada815e4032063bc969781a70022493e4fe3",
+    "sw.js": "8c94b67e31b62458144304a2207a0ebb7f675f76db657c49edfcbfc6c31d5637",
     "manifest.json": "7f3628e8e0eb2cd1e45299aa87e72a82d7a2c1bb092d646971c78ba93a71ef88",
     "operador/index.html": "a194efe7fe8a38151a320040272c71b18474ec17b146c09b37744256491eecbc",
     "operador/sw.js": "66c920ec22572011b1670da4c92b3ff2b4a156e11b8f7ec850799eb72947bbf5",
