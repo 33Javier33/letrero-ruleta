@@ -20,6 +20,10 @@ FILES = [
     "operador/index.html",
     "operador/sw.js",
     "operador/manifest.json",
+    "navidad-bg.jpg",
+    "navidad-logo.png",
+    "anonuevo-bg.jpg",
+    "anonuevo-logo.png",
 ]
 
 
