@@ -139,6 +139,12 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
+      # Llave fija esperada: 4A:ED:CA:D8:...:25:53:AC (si cambia, Android dará "conflicto de paquete")
+      - name: Show APK signing certificate
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs android-app/app/build/outputs/apk/release/app-release.apk | grep -i "SHA-256"
+
       - name: Rename APK
         run: |
           mv android-app/app/build/outputs/apk/release/app-release.apk \

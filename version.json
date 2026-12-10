@@ -1,5 +1,5 @@
 {
-  "version": "187",
+  "version": "188",
   "files": [
     "index.html",
     "index2.html",
@@ -12,7 +12,7 @@
   "sha256": {
     "index.html": "69149a974493e2e577129ec7cf9dcc70633a4d560a2052453d20548cef4c533f",
     "index2.html": "a3bd5ab0c1b22676023172ce8a4edb9262af61fe9546a14fc9e2ba6baef0850d",
-    "sw.js": "73cd2e43996495a3199577a645ec6d45d0ad8f898cd34fe04038ebdd7e48c2f0",
+    "sw.js": "247cdb5be69c6c4df19c8e4b2234da9c83b76717709e02422034b8abe4d59bf4",
     "manifest.json": "7f3628e8e0eb2cd1e45299aa87e72a82d7a2c1bb092d646971c78ba93a71ef88",
     "operador/index.html": "aa117edb216aab9092fa18d8aad4b0f08fc02edb3b101b3917c510d9d9b70f3c",
     "operador/sw.js": "66c920ec22572011b1670da4c92b3ff2b4a156e11b8f7ec850799eb72947bbf5",
