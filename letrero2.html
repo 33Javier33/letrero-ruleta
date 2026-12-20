@@ -1431,12 +1431,10 @@ window.onload=function(){
     if(nom&&demoNomEl)demoNomEl.textContent=nom;
     var elCN=document.getElementById('casinoNombreDisplay');
     var elDCN=document.getElementById('demoCasinoNombre');
-    var cnSaved=localStorage.getItem('rlt_casino_nombre');
-    if(cnSaved){if(elCN)elCN.textContent=cnSaved;if(elDCN)elDCN.textContent=cnSaved;}
+    /* Pie de página fijo: CASINO PUERTO VARAS (no se puede cambiar) */
     if(localStorage.getItem('rlt_demo')==='1')startDemoSim();
     window.addEventListener('storage',function(e){
         if(e.key==='ruleta_nombre'){if(elT)elT.textContent=e.newValue;if(demoNomEl)demoNomEl.textContent=e.newValue||'RULETA AMERICANA';ballAnim.phase='idle';ballAnim.active=false;wA=0;}
-        if(e.key==='rlt_casino_nombre'){var v=e.newValue||'CASINO PUERTO VARAS';if(elCN)elCN.textContent=v;if(elDCN)elDCN.textContent=v;}
         if(e.key==='rlt_demo'){if(e.newValue==='1')startDemoSim();else stopDemoSim();}
         if(e.key==='rlt_demo_tutorial'&&demoSimActive&&demoOv&&demoOv.classList.contains('active'))showDemoOverlayContent();
     });

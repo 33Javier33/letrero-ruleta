@@ -1,5 +1,5 @@
 {
-  "version": "196",
+  "version": "197",
   "files": [
     "index.html",
     "index2.html",
@@ -20,11 +20,11 @@
   "sha256": {
     "index.html": "c22d1e7f022e3332a5617cb8175432f33ef42ed2904a1a23d9bc0cc90919bcab",
     "index2.html": "6b9d8932efd3ad1d28581b6995a17b4399fddc8208dfc47d7406a0295dcb8348",
-    "letrero.html": "3aa126847100ee3cf51f9ffa98c3a5009e96bfa066d673e279169c259cca1769",
-    "letrero2.html": "bbd5791986b1bc1cb105746ba7bc117963cd37baa1f5079e4b14bfb4c79981ba",
-    "sw.js": "0b5bbc4abad267a06c2c6c758d4863e14ec66b9939167961e519169789c279c1",
+    "letrero.html": "2c6574fcb820699a871a4d7ac074f8ee48741e999efe2060998fe9677f2b1529",
+    "letrero2.html": "845c01f6e48660f6277964deb9370a9297619f4b65b230eca3d791f677f84e8c",
+    "sw.js": "24f8761e697eedb22c9b47886718eaa8b36e9976c341e6aff22d5b392f7effa9",
     "manifest.json": "7f3628e8e0eb2cd1e45299aa87e72a82d7a2c1bb092d646971c78ba93a71ef88",
-    "operador/index.html": "caacabe8d33805d5aa4b2e412e857af6f9f28f95c50c04c25ded077e94571934",
+    "operador/index.html": "7372b645eac58f2db492367e908cc0bb57e70899aca7a0c6ff09f5f30ab659de",
     "operador/sw.js": "66c920ec22572011b1670da4c92b3ff2b4a156e11b8f7ec850799eb72947bbf5",
     "operador/manifest.json": "9da70dfd0e831422f3d8bc8ecd558f197b61cf1a1d69d1cb82cbfcbb969e0df8",
     "navidad-bg.jpg": "c26d01ddd1d273378d8d5101f363a409e97eca1dfcfb5e5493d4296b40d7ab26",
