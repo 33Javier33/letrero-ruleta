@@ -52,18 +52,18 @@
         html[data-tema="navidad"] #logoImg { content:url(/navidad-logo.png); }
         html[data-tema="anonuevo"] #logoImg { content:url(/anonuevo-logo.png); }
         /* El logo de temporada usa el espacio libre de la columna (pantallas altas), sin achicar lo demás */
-        html[data-tema="navidad"] .logo-area, html[data-tema="anonuevo"] .logo-area { flex:1 1 0; min-height:calc(var(--u)*225); max-height:calc(var(--u)*262); padding-top:0; }
+        html[data-tema="navidad"] .logo-area, html[data-tema="anonuevo"] .logo-area { flex:1 1 0; min-height:calc(var(--u)*170); max-height:calc(var(--u)*262); padding-top:0; }
         html[data-tema="navidad"] #logoImg, html[data-tema="anonuevo"] #logoImg { width:100%; max-width:none; height:100%; object-fit:contain; }
 
         /* RULETA */
-        .wheel-wrapper { width:calc(var(--u)*280); height:calc(var(--u)*280); margin-bottom:calc(var(--u)*4); position:relative; flex-shrink:0; }
+        .wheel-wrapper { width:calc(var(--u)*280); height:calc(var(--u)*280); margin-bottom:calc(var(--u)*4); position:relative; flex-shrink:0; container-type:size; }
         .wheel-wrapper canvas { position:absolute; top:0; left:0; width:100%; height:100%; border-radius:50%; }
         .current-number-display {
             position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-            width:calc(var(--u)*145); height:calc(var(--u)*145); background-color:var(--hub-bg,#d1e8ff); border-radius:50%;
+            width:50%; height:50%; box-sizing:border-box; background-color:var(--hub-bg,#d1e8ff); border-radius:50%;
             display:flex; justify-content:center; align-items:center;
-            font-size:calc(var(--u)*76); font-weight:bold; color:#000;
-            border:calc(var(--u)*6) solid var(--hub-border,#fff); box-shadow:0 0 calc(var(--u)*16) rgba(0,0,0,0.7); z-index:10;
+            font-size:28cqw; font-weight:bold; color:#000;
+            border:2.2cqw solid var(--hub-border,#fff); box-shadow:0 0 calc(var(--u)*16) rgba(0,0,0,0.7); z-index:10;
         }
         .current-number-display.num-red   { background-color:#cc0000!important; color:#fff!important; border-color:#ff6666; }
         .current-number-display.num-black { background-color:#111!important;    color:#fff!important; border-color:#aaa; }

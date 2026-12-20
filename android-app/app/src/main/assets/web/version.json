@@ -1,5 +1,5 @@
 {
-  "version": "197",
+  "version": "198",
   "files": [
     "index.html",
     "index2.html",
@@ -20,9 +20,9 @@
   "sha256": {
     "index.html": "c22d1e7f022e3332a5617cb8175432f33ef42ed2904a1a23d9bc0cc90919bcab",
     "index2.html": "6b9d8932efd3ad1d28581b6995a17b4399fddc8208dfc47d7406a0295dcb8348",
-    "letrero.html": "2c6574fcb820699a871a4d7ac074f8ee48741e999efe2060998fe9677f2b1529",
-    "letrero2.html": "845c01f6e48660f6277964deb9370a9297619f4b65b230eca3d791f677f84e8c",
-    "sw.js": "24f8761e697eedb22c9b47886718eaa8b36e9976c341e6aff22d5b392f7effa9",
+    "letrero.html": "3e874880f81b16d6ab565911b9196ef516ae48e0fc34567e1cdde443e6a28cef",
+    "letrero2.html": "b7cbe2174efb9e0e00fed3a7c4d88c72e94623b132046155500b31a01e911d1c",
+    "sw.js": "85a63c03ab559466523c215f9457a75fcde5e0314cdbc8756fbebcf7d379b947",
     "manifest.json": "7f3628e8e0eb2cd1e45299aa87e72a82d7a2c1bb092d646971c78ba93a71ef88",
     "operador/index.html": "7372b645eac58f2db492367e908cc0bb57e70899aca7a0c6ff09f5f30ab659de",
     "operador/sw.js": "66c920ec22572011b1670da4c92b3ff2b4a156e11b8f7ec850799eb72947bbf5",
